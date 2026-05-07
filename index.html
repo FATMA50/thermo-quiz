@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>اختبار الديناميكا الحرارية الشامل</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Arial; 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 { 
+            color: #2c3e50; 
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .info {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        .question { 
+            background: #f8f9fa; 
+            padding: 20px; 
+            margin: 15px 0; 
+            border-radius: 10px; 
+            border-right: 4px solid #3498db;
+            transition: all 0.3s;
+        }
+        .question:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .q-number {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+        .options {
+            margin-top: 10px;
+        }
+        label { 
+            display: block; 
+            margin: 8px 0; 
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+        label:hover {
+            background: #e3f2fd;
+        }
+        input[type="radio"] { 
+            margin-left: 10px; 
+            transform: scale(1.2);
+        }
+        .btn-container {
+            text-align: center; 
+            margin: 30px 0;
+        }
+        button { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; 
+            padding: 15px 40px; 
+            border: none; 
+            border-radius: 25px; 
+            cursor: pointer; 
+            font-size: 18px;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        button:hover { 
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .result { 
+            font-size: 20px; 
+            text-align: center; 
+            margin: 20px 0; 
+            padding: 30px; 
+            border-radius: 15px;
+            display: none;
+        }
+        .result.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .correct-ans {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .wrong-ans {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #3498db;
+        }
+        .review {
+            text-align: right;
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 10px;
+            display: none;
+        }
+        .review.show {
+            display: block;
+        }
+        .timer {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: #e74c3c;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="timer" id="timer">⏱️ 60:00</div>
+    
+    <div class="container">
+        <h1>🧪 اختبار الديناميكا الحرارية الشامل</h1>
+        <div class="info">
+            📚 المحاضرة الأولى والثانية والثالثة والرابعة<br>
+            ⏱️ الزمن: 60 دقيقة | 📊 الأسئلة: 60 سؤال<br>
+            ✅ صح/غلط (30 سؤال) | 📝 اختياري (30 سؤال)
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        
+        <div id="quiz"></div>
+        
+        <div class="btn-container">
+            <button onclick="submitQuiz()">✅ إنهاء الاختبار وعرض النتيجة</button>
+        </div>
+        
+        <div id="result" class="result"></div>
+        <div id="review" class="review"></div>
+    </div>
+
+<script>
+// ⏱️ المؤقت
+let timeLeft = 3600; // 60 دقيقة بالثواني
+let timerInterval = setInterval(() => {
+    timeLeft--;
+    let mins = Math.floor(timeLeft / 60);
+    let secs = timeLeft % 60;
+    document.getElementById('timer').textContent = `⏱️ ${mins}:${secs.toString().padStart(2,'0')}`;
+    if(timeLeft <= 0) {
+        clearInterval(timerInterval);
+        submitQuiz();
+    }
+}, 1000);
+
+// 📋 بنك الأسئلة الكامل (60 سؤال)
+const questions = [
+    // ═══════════════════════════════════════
+    // أسئلة صح/غلط (1-30)
+    // ═══════════════════════════════════════
+    
+    {q: "الديناميكا الحرارية تهتم بدراسة سرعة التفاعلات الكيميائية.", 
+     options: ["صح", "غلط"], correct: 1, explain: "الديناميكا الحرارية لا تهتم بالسرعة، بل بالطاقة وتحولاتها. السرعة تخص الكينتيكا."},
+    
+    {q: "النظام المغلق يمكنه تبادل الطاقة مع المحيط دون تبادل المادة.", 
+     options: ["صح", "غلط"], correct: 0, explain: "النظام المغلق يتبادل الطاقة فقط (حرارة/شغل) دون مادته."},
+    
+    {q: "النظام المعزول يمكنه تبادل المادة والطاقة مع المحيط.", 
+     options: ["صح", "غلط"], correct: 1, explain: "النظام المعزول لا يتبادل لا المادة ولا الطاقة. مثال: ترمس مثالي."},
+    
+    {q: "العملية الإيزوحرارية هي التي تحدث عند ثبوت الحجم.", 
+     options: ["صح", "غلط"], correct: 1, explain: "الإيزوحرارية = ثبوت درجة الحرارة (ΔT=0). ثبوت الحجم = إيزوكورية."},
+    
+    {q: "العملية الإيزوبارية تحدث عند ثبوت الضغط الخارجي.", 
+     options: ["صح", "غلط"], correct: 0, explain: "إيزوبارية = Isobaric = ثبوت الضغط (ΔP=0)."},
+    
+    {q: "الشغل (w) والحرارة (q) يعتبران دالتي حالة.", 
+     options: ["صح", "غلط"], correct: 1, explain: "w و q ليسا دالتي حالة لأنهما يعتمدان على المسار. دالات الحالة: E, H, V, P, T."},
+    
+    {q: "الطاقة الداخلية (E) تعتمد فقط على الحالة الابتدائية والنهائية للنظام.", 
+     options: ["صح", "غلط"], correct: 0, explain: "E دالة حالة = تعتمد على الحالتين الابتدائية والنهائية فقط."},
+    
+    {q: "عند تمدد الغاز، يكون ΔV سالب ويكون الشغل w موجب.", 
+     options: ["صح", "غلط"], correct: 1, explain: "عند التمدد: Vf > Vi → ΔV موجب → w = -PΔV → سالب."},
+    
+    {q: "القانون الأول للديناميكا الحرارية ينص على أن الطاقة الكلية لنظام معزول تظل ثابتة.", 
+     options: ["صح", "غلط"], correct: 0, explain: "نص القانون: الطاقة لا تُفنى ولا تُستحدث من العدم، تتحول من صورة لأخرى."},
+    
+    {q: "1 L·atm = 101.325 J", 
+     options: ["صح", "غلط"], correct: 0, explain: "هذا ثابت التحويل الأساسي بين وحدات الشغل."},
+    
+    {q: "عند انكماش الغاز، يكتسب النظام طاقة على شكل شغل.", 
+     options: ["صح", "غلط"], correct: 0, explain: "الانكماش: ΔV سالب → w موجب → المحيط يبذل شغلاً على النظام."},
+    
+    {q: "ΔE = q + w صحيحة فقط للعمليات الإيزوبارية.", 
+     options: ["صح", "غلط"], correct: 1, explain: "ΔE = q + w صحيحة دائماً لأي عملية! هي القانون الأول العام."},
+    
+    {q: "العملية التلقائية تحدث ذاتياً دون تدخل خارجي.", 
+     options: ["صح", "غلط"], correct: 0, explain: "التلقائية = Spontaneous = تحدث ذاتياً دون تدخل. غير التلقائية تحتاج تدخلاً."},
+    
+    {q: "الحرارة النوعية للماء أكبر من الحرارة النوعية للألومنيوم.", 
+     options: ["صح", "غلط"], correct: 0, explain: "S للماء = 4.184 J/g·K > S للألومنيوم = 0.9 J/g·K."},
+    
+    {q: "عند ثبوت الحجم (ΔV=0)، يكون w=0 و qv=ΔE.", 
+     options: ["صح", "غلط"], correct: 0, explain: "ΔV=0 → w=-PΔV=0 → ΔE = qv + 0 = qv."},
+    
+    {q: "الديناميكا الحرارية الكيميائية تدرس سرعة التفاعلات الكيميائية.", 
+     options: ["صح", "غلط"], correct: 1, explain: "تدرس التغيرات في الطاقة المرافقة للتفاعلات، لا سرعتها."},
+    
+    {q: "العملية الإيزوكورية تحدث عند ثبوت الحجم (ΔV=0).", 
+     options: ["صح", "غلط"], correct: 0, explain: "إيزوكورية = Isochoric = ثبوت الحجم."},
+    
+    {q: "العملية التلقائية تحدث دائماً بسرعة عالية.", 
+     options: ["صح", "غلط"], correct: 1, explain: "التلقائية = احتمالية الحدوث، لا السرعة. مثال: تحول الماس إلى غرافيت بطيء جداً."},
+    
+    {q: "الطاقة الداخلية المطلقة لنظام يمكن قياسها بسهولة.", 
+     options: ["صح", "غلط"], correct: 1, explain: "لا يمكن قياس E المطلقة! يمكن قياس ΔE = Ef - Ei فقط."},
+    
+    {q: "عند ذوبان الجليد، تزداد الطاقة الداخلية للنظام.", 
+     options: ["صح", "غلط"], correct: 0, explain: "الذوبان يحتاج امتصاص حرارة → الطاقة الداخلية تزداد."},
+    
+    {q: "الشغل المبذول على النظام يأخذ إشارة سالبة.", 
+     options: ["صح", "غلط"], correct: 1, explain: "الشغل على النظام = موجب (+). الشغل من النظام = سالب (-)."},
+    
+    {q: "للغاز المثالي: ΔH = ΔE عندما يكون عدد مولات الغاز ثابتاً.", 
+     options: ["صح", "غلط"], correct: 0, explain: "Δn(g)=0 → ΔH = ΔE + 0 = ΔE."},
+    
+    {q: "السعة الحرارية للماء أكبر من السعة الحرارية للألومنيوم بنفس الكتلة.", 
+     options: ["صح", "غلط"], correct: 0, explain: "C = S×m. S الماء > S الألومنيوم → C الماء أكبر."},
+    
+    {q: "القانون الأول ينص على أن الطاقة يمكن خلقها من العدم.", 
+     options: ["صح", "غلط"], correct: 1, explain: "القانون الأول: الطاقة لا تُستحدث من العدم، تتحول فقط."},
+    
+    {q: "العملية غير التلقائية يمكن أن تحدث ذاتياً دون شغل خارجي.", 
+     options: ["صح", "غلط"], correct: 1, explain: "غير التلقائية تحتاج شغلاً خارجياً لإتمامها."},
+    
+    {q: "الضغط يُعرَّف بالقوة المسلطة على وحدة المساحة (P=F/A).", 
+     options: ["صح", "غلط"], correct: 0, explain: "هذا تعريف الضغط الأساسي."},
+    
+    {q: "عند احتراق الميثان (CH₄)، ΔH موجبة لأنه تفاعل ماص للحرارة.", 
+     options: ["صح", "غلط"], correct: 1, explain: "احتراق الميثان طارد للحرارة → ΔH سالبة (-890.4 kJ)."},
+    
+    {q: "السعة الحرارية المولية (Cm) = الحرارة النوعية × الكتلة المولية.", 
+     options: ["صح", "غلط"], correct: 0, explain: "Cm = S × Mw. للماء: 4.184 × 18 = 75.3 J/mol·K."},
+    
+    {q: "العملية الإيزوبارية والإيزوحرارية يمكن أن تحدثا معاً في نفس الوقت.", 
+     options: ["صح", "غلط"], correct: 1, explain: "العملية تُعرَّف بشرط واحد رئيسي. إذا تحققا معاً فهي حالة خاصة."},
+    
+    {q: "الشغل الحاصل في عملية إيزوكورية يساوي صفراً دائماً.", 
+     options: ["صح", "غلط"], correct: 0, explain: "w = -PΔV وΔV=0 → w=0 دائماً في الإيزوكورية."},
+
+    // ═══════════════════════════════════════
+    // أسئلة اختياري (31-60)
+    // ═══════════════════════════════════════
+    
+    {q: "أي مما يلي يمثل نظاماً مفتوحاً؟", 
+     options: ["كأس ماء مغطى بغطاء محكم", "ترمس مثالي يحتوي على سائل", "كأس غير مغطى يحتوي على سائل يغلي", "بالون مطاطي مغلق"], 
+     correct: 2, explain: "النظام المفتوح يتبادل المادة والطاقة. الكأس غير المغطى: بخار يخرج + حرارة تتبادل."},
+    
+    {q: "العملية التي تحدث عند ΔT=0 تسمى:", 
+     options: ["إيزوبارية", "إيزوحرارية", "إيزوكورية", "أديباتيكية"], 
+     correct: 1, explain: "إيزوحرارية = Isothermal = ثبوت درجة الحرارة."},
+    
+    {q: "غاز يتمدد من 2 L إلى 5 L عند ضغط ثابت 3 atm. ما قيمة الشغل؟", 
+     options: ["+9 L·atm", "-9 L·atm", "+15 L·atm", "-15 L·atm"], 
+     correct: 1, explain: "w = -PΔV = -3×(5-2) = -9 L·atm. التمدد = w سالب."},
+    
+    {q: "النظام يمتص 100 J حرارة ويبذل 40 J شغلاً. ما ΔE؟", 
+     options: ["+140 J", "-140 J", "+60 J", "-60 J"], 
+     correct: 2, explain: "q=+100 (امتصاص), w=-40 (بذل). ΔE = 100 + (-40) = +60 J."},
+    
+    {q: "أي الكميات التالية ليست دالة حالة؟", 
+     options: ["الطاقة الداخلية (E)", "الضغط (P)", "الشغل (w)", "الحجم (V)"], 
+     correct: 2, explain: "w و q ليسا دالتي حالة. E, P, V, T, H كلها دوال حالة."},
+    
+    {q: "التحويل الصحيح بين الوحدات هو:", 
+     options: ["1 J = 10⁷ erg", "1 L·atm = 100 J", "1 cal = 0.4184 J", "1 kJ = 100 J"], 
+     correct: 0, explain: "1 J = 10⁷ erg (صح). B: 1 L·atm = 101.325 J. C: 1 cal = 4.184 J. D: 1 kJ = 1000 J."},
+    
+    {q: "غاز ينكمش من 10 L إلى 4 L عند ضغط 2 atm. ما الشغل بالجول؟", 
+     options: ["-1215.9 J", "+1215.9 J", "-2026.5 J", "+2026.5 J"], 
+     correct: 1, explain: "الانكماش: ΔV = 4-10 = -6 L. w = -2×(-6) = +12 L·atm = +12×101.325 = +1215.9 J."},
+    
+    {q: "العملية الأديباتيكية (المعزولة حرارياً) تتميز بأن:", 
+     options: ["ΔP = 0", "q = 0", "ΔV = 0", "ΔT = 0"], 
+     correct: 1, explain: "أديباتيكية = لا انتقال للحرارة → q = 0."},
+    
+    {q: "للنظام المعزول، أي العلاقات التالية صحيحة؟", 
+     options: ["q=0, w=0, ΔE=0", "q=0, w=0, ΔE>0", "q>0, w=0, ΔE=0", "q=0, w>0, ΔE=0"], 
+     correct: 0, explain: "النظام المعزول: لا حرارة ولا شغل → ΔE = q + w = 0 + 0 = 0."},
+    
+    {q: "الحرارة النوعية للمادة هي:", 
+     options: ["كمية الحرارة لرفع حرارة 1 مول درجة واحدة", "كمية الحرارة لرفع حرارة 1 جرام درجة واحدة", "السعة الحرارية لـ 1 كجم", "الحرارة اللازمة لإذابة 1 جرام"], 
+     correct: 1, explain: "الحرارة النوعية = لـ 1 جرام درجة مئوية واحدة. لـ 1 مول = السعة الحرارية المولية."},
+    
+    {q: "كمية الحرارة اللازمة لرفع حرارة 200 جرام ماء من 20°C إلى 30°C:", 
+     options: ["836.8 J", "4184 J", "8368 J", "418.4 J"], 
+     correct: 2, explain: "q = S×m×ΔT = 4.184 × 200 × 10 = 8368 J."},
+    
+    {q: "العلاقة بين السعة الحرارية (C) والحرارة النوعية (S) هي:", 
+     options: ["C = S/m", "C = S + m", "C = S × m", "C = S - m"], 
+     correct: 2, explain: "C = S × m (السعة = الحرارة النوعية × الكتلة)."},
+    
+    {q: "عند ثبوت الضغط: النظام يمتص 500 J حرارة ويتمدد بشغل 200 J. ما ΔH؟", 
+     options: ["200 J", "300 J", "500 J", "700 J"], 
+     correct: 2, explain: "عند ثبوت الضغط: qp = ΔH = +500 J. (الشغل يؤثر على ΔE وليس ΔH مباشرة)."},
+    
+    {q: "للتفاعل: N₂(g) + 3H₂(g) → 2NH₃(g) عند 298 K، ما Δn(g)؟", 
+     options: ["0", "+2", "-2", "+4"], 
+     correct: 2, explain: "Δn(g) = n(النواتج) - n(المتفاعلات) = 2 - (1+3) = -2."},
+    
+    {q: "إذا كانت ΔE = +100 J و w = -40 J (شغل مبذول من النظام)، فكم q؟", 
+     options: ["+60 J", "-60 J", "+140 J", "-140 J"], 
+     correct: 2, explain: "ΔE = q + w → 100 = q + (-40) → q = 100 + 40 = +140 J."},
+    
+    {q: "أي مما يلي يمثل نظاماً معزولاً تماماً؟", 
+     options: ["كأس ماء مفتوح", "كأس ماء مغطى بغطاء محكم", "ترمس (Dewar flask) مثالي", "غلاية مفتوحة"], 
+     correct: 2, explain: "الترمس المثالي = معزول (لا حرارة ولا مادة). A = مفتوح، B = مغلق، D = مفتوح."},
+    
+    {q: "العملية التي لا يحدث فيها انتقال للحرارة تسمى:", 
+     options: ["إيزوبارية", "إيزوحرارية", "أديباتيكية", "إيزوكورية"], 
+     correct: 2, explain: "أديباتيكية = Adiabatic = q = 0 (لا انتقال حرارة)."},
+    
+    {q: "النظام يفقد 200 J حرارة ويعمل 100 J شغلاً على المحيط. ما ΔE؟", 
+     options: ["-300 J", "+300 J", "-100 J", "+100 J"], 
+     correct: 0, explain: "q = -200 (فقدان), w = -100 (النظام يبذل). ΔE = -200 + (-100) = -300 J."},
+    
+    {q: "لتفاعل: 2H₂(g) + O₂(g) → 2H₂O(l)، ما Δn(g)؟", 
+     options: ["0", "+1", "-3", "+3"], 
+     correct: 2, explain: "Δn(g) = 0 - (2+1) = -3. الماء سائل (لا يحسب في Δn)."},
+    
+    {q: "غاز ينكمش من 6 L إلى 2 L عند ضغط 4 atm. ما الشغل بالجول؟", 
+     options: ["-1621.2 J", "+1621.2 J", "-2026.5 J", "+2026.5 J"], 
+     correct: 1, explain: "الانكماش: ΔV = 2-6 = -4 L. w = -4×(-4) = +16 L·atm = +16×101.325 = +1621.2 J."},
+    
+    {q: "النظام المعزول: q=0, w=0. ما ΔE؟", 
+     options: ["موجبة", "سالبة", "صفر", "غير معروف"], 
+     correct: 2, explain: "ΔE = q + w = 0 + 0 = صفر. الطاقة الداخلية ثابتة."},
+    
+    {q: "الحرارة النوعية للحديد 0.452 J/g·°C. كم حرارة لرفع 10 جرام بـ 20°C؟", 
+     options: ["4.52 J", "90.4 J", "452 J", "9.04 J"], 
+     correct: 1, explain: "q = S×m×ΔT = 0.452 × 10 × 20 = 90.4 J."},
+    
+    {q: "أي العمليات التالية تلقائية في الطبيعة؟", 
+     options: ["تمدد الغاز من حجم صغير لحجم كبير", "انكماش الغاز تلقائياً بدون ضغط خارجي", "تدفق الحرارة من جسم بارد لجسم ساخن", "فصل خليط غازات تلقائياً"], 
+     correct: 0, explain: "تمدد الغاز = تلقائي. B, C, D غير تلقائية (تحتاج تدخلاً)."},
+    
+    {q: "العلاقة الصحيحة بين الإنثالبيا والطاقة الداخلية:", 
+     options: ["ΔH = ΔE - PΔV", "ΔH = ΔE + PΔV", "ΔH = ΔE × PΔV", "ΔH = ΔE / PΔV"], 
+     correct: 1, explain: "ΔH = ΔE + PΔV (تعريف الإنثالبيا الأساسي)."},
+    
+    {q: "للماء: S=4.184 J/g·K، Mw=18 g/mol. ما السعة الحرارية المولية؟", 
+     options: ["0.232 J/mol·K", "75.3 J/mol·K", "22.4 J/mol·K", "4.184 J/mol·K"], 
+     correct: 1, explain: "Cm = S × Mw = 4.184 × 18 = 75.3 J/mol·K."},
+    
+    {q: "النظام يكتسب 150 J شغلاً ويفقد 50 J حرارة. ما ΔE؟", 
+     options: ["+200 J", "-200 J", "+100 J", "-100 J"], 
+     correct: 2, explain: "w = +150 (على النظام), q = -50 (فقدان). ΔE = -50 + 150 = +100 J."},
+    
+    {q: "أي مما يلي يزيد من الطاقة الداخلية للنظام؟", 
+     options: ["تمدد الغاز ضد ضغط خارجي", "بذل النظام شغلاً على المحيط", "إنجاز شغل على النظام من المحيط", "فقدان الحرارة للمحيط"], 
+     correct: 2, explain: "الشغل على النظام = w موجب → يزيد ΔE. A, B, D تقلل الطاقة."},
+    
+    {q: "العملية: CaCO₃(s) → CaO(s) + CO₂(g). عند 298 K، إذا كانت ΔE=+180 kJ، ما ΔH التقريبي؟", 
+     options: ["+180 kJ", "+182.5 kJ", "+177.5 kJ", "+200 kJ"], 
+     correct: 1, explain: "Δn(g) = 1-0 = 1. ΔH = ΔE + ΔnRT = 180 + (1×8.314×298/1000) ≈ +182.5 kJ."},
+    
+    {q: "السعة الحرارية لـ 50 جرام ماء (S=4.184 J/g·K) تساوي:", 
+     options: ["0.0837 J/K", "209.2 J/K", "4.184 J/K", "83.68 J/K"], 
+     correct: 1, explain: "C = S × m = 4.184 × 50 = 209.2 J/K."},
+    
+    {q: "النظام يتمدد من 3 L إلى 8 L ضد ضغط خارجي 2 atm. إذا امتص 500 J حرارة، ما ΔE؟", 
+     options: ["+1513.4 J", "-513.4 J", "+513.4 J", "-1513.4 J"], 
+     correct: 1, explain: "w = -2×(8-3) = -10 L·atm = -1013.25 J. ΔE = 500 + (-1013.25) = -513.25 J ≈ -513.4 J."}
+];
+
+// 🎯 عرض الأسئلة
+function renderQuiz() {
+    let html = '';
+    questions.forEach((q, i) => {
+        let typeLabel = i < 30 ? '📋 صح/غلط' : '📝 اختياري';
+        html += `<div class="question" id="q${i}">
+            <p><span class="q-number">${i+1}</span> <strong>${q.q}</strong> <span style="color:#7f8c8d;font-size:12px;">${typeLabel}</span></p>
+            <div class="options">`;
+        q.options.forEach((opt, j) => {
+            html += `<label>
+                <input type="radio" name="q${i}" value="${j}" onchange="updateProgress()"> ${opt}
+            </label>`;
+        });
+        html += `</div></div>`;
+    });
+    document.getElementById('quiz').innerHTML = html;
+}
+
+// 📊 تحديث شريط التقدم
+function updateProgress() {
+    let answered = 0;
+    questions.forEach((q, i) => {
+        if(document.querySelector(`input[name="q${i}"]:checked`)) answered++;
+    });
+    let percent = (answered / questions.length) * 100;
+    document.getElementById('progress').style.width = percent + '%';
+}
+
+// ✅ تسليم الاختبار
+function submitQuiz() {
+    clearInterval(timerInterval);
+    
+    let score = 0;
+    let wrong = [];
+    let reviewHtml = '<h3>📋 مراجعة الأخطاء:</h3>';
+    
+    questions.forEach((q, i) => {
+        let selected = document.querySelector(`input[name="q${i}"]:checked`);
+        let qDiv = document.getElementById(`q${i}`);
+        
+        if (selected) {
+            if (parseInt(selected.value) === q.correct) {
+                score++;
+                qDiv.style.borderRight = '4px solid #27ae60';
+                qDiv.style.background = '#e8f5e9';
+            } else {
+                wrong.push(i+1);
+                qDiv.style.borderRight = '4px solid #e74c3c';
+                qDiv.style.background = '#ffebee';
+                reviewHtml += `<div style="margin:10px 0;padding:10px;background:white;border-radius:5px;">
+                    <strong>سؤال ${i+1}:</strong> ${q.q}<br>
+                    <span class="wrong-ans">إجابتك: ${q.options[parseInt(selected.value)]}</span><br>
+                    <span class="correct-ans">الصحيحة: ${q.options[q.correct]}</span><br>
+                    <small style="color:#666;">💡 ${q.explain}</small>
+                </div>`;
+            }
+        } else {
+            wrong.push(i+1);
+            qDiv.style.borderRight = '4px solid #f39c12';
+            reviewHtml += `<div style="margin:10px 0;padding:10px;background:white;border-radius:5px;">
+                <strong>سؤال ${i+1}:</strong> ${q.q}<br>
+                <span style="color:#f39c12;">⚠️ لم تُجب</span><br>
+                <span class="correct-ans">الصحيحة: ${q.options[q.correct]}</span><br>
+                <small style="color:#666;">💡 ${q.explain}</small>
+            </div>`;
+        }
+    });
+    
+    let percent = Math.round((score/questions.length)*100);
+    let color = percent >= 85 ? '#27ae60' : percent >= 70 ? '#f39c12' : '#e74c3c';
+    let message = percent >= 90 ? '🏆 ممتاز! أحسنت!' : percent >= 75 ? '👍 جيد جداً!' : percent >= 60 ? '✅ مقبول، يحتاج مراجعة' : '❌ يحتاج مراجعة شاملة';
+    
+    document.getElementById('result').innerHTML = `
+        <div class="show" style="background: ${color}; color: white;">
+            <h2>${message}</h2>
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-number">${score}</div>
+                    <div>صحيحة</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" style="color:#e74c3c;">${wrong.length}</div>
+                    <div>خاطئة</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" style="color:#3498db;">${percent}%</div>
+                    <div>النسبة</div>
+                </div>
+            </div>
+            <p>⏱️ الوقت المستغرق: ${Math.floor((3600-timeLeft)/60)} دقيقة</p>
+        </div>
+        <button onclick="location.reload()" style="margin: 20px;">🔄 إعادة الاختبار</button>
+    `;
+    document.getElementById('result').classList.add('show');
+    
+    if(wrong.length > 0) {
+        document.getElementById('review').innerHTML = reviewHtml;
+        document.getElementById('review').classList.add('show');
+    }
+    
+    window.scrollTo(0, 0);
+}
+
+// 🚀 تشغيل
+renderQuiz();
+</script>
+</body>
+</html>
